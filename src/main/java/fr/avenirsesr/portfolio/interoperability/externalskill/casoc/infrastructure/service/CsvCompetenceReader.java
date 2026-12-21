@@ -1,6 +1,6 @@
 package fr.avenirsesr.portfolio.interoperability.externalskill.casoc.infrastructure.service;
 
-import fr.avenirsesr.portfolio.common.seeder.infrastructure.utils.FileReader;
+import fr.avenirsesr.portfolio.common.utils.FileReader;
 import fr.avenirsesr.portfolio.interoperability.externalskill.casoc.domain.model.Category;
 import fr.avenirsesr.portfolio.interoperability.externalskill.casoc.domain.model.Competence;
 import fr.avenirsesr.portfolio.interoperability.externalskill.casoc.domain.service.CompetenceReader;

@@ -1,7 +1,5 @@
 package fr.avenirsesr.portfolio.interoperability.externalskill.rome.domain.service;
 
-import fr.avenirsesr.portfolio.common.seeder.domain.port.output.SharedDataGenerator;
-import fr.avenirsesr.portfolio.common.seeder.infrastructure.adapter.data.DataGeneratorProvider;
 import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillKind;
 import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillReferentialType;
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.model.ExternalSkill;
@@ -17,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
@@ -29,10 +28,6 @@ public class RomeExternalSkillServiceImpl implements RomeExternalSkillService {
   private final Rome4VersionRepository rome4VersionRepository;
   private final RomeExternalSkillApi romeExternalSkillApi;
   private final OpenSearchIndex openSearchIndex;
-
-  private static final DataGeneratorProvider<SharedDataGenerator> dataGenerator =
-      new DataGeneratorProvider<SharedDataGenerator>()
-          .init(RomeExternalSkillServiceImpl.class, SharedDataGenerator.class);
 
   @Override
   public void cleanAndCreateExternalSkillIndex() {
@@ -123,7 +118,7 @@ public class RomeExternalSkillServiceImpl implements RomeExternalSkillService {
 
   private ExternalSkill toExternalSkill(Competence competence) {
     return ExternalSkill.create(
-        dataGenerator.with("rome4ExternalSkillId").uuid(),
+        UUID.randomUUID(),
         competence.getLibelle(),
         competence.getCode(),
         buildCategory(competence),
