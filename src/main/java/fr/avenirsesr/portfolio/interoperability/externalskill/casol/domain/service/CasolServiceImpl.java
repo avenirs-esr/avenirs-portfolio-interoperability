@@ -1,7 +1,5 @@
 package fr.avenirsesr.portfolio.interoperability.externalskill.casol.domain.service;
 
-import fr.avenirsesr.portfolio.common.seeder.domain.port.output.SharedDataGenerator;
-import fr.avenirsesr.portfolio.common.seeder.infrastructure.adapter.data.DataGeneratorProvider;
 import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillKind;
 import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillReferentialType;
 import fr.avenirsesr.portfolio.interoperability.externalskill.casol.domain.model.Competence;
@@ -12,16 +10,13 @@ import fr.avenirsesr.portfolio.interoperability.externalskill.domain.port.output
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.port.output.repository.ExternalSkillRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RequiredArgsConstructor
 public class CasolServiceImpl implements CasolService {
-  private static final DataGeneratorProvider<SharedDataGenerator> dataGenerator =
-      new DataGeneratorProvider<SharedDataGenerator>()
-          .init(CasolServiceImpl.class, SharedDataGenerator.class);
-
   private final CompetenceReader competenceReader;
   private final OpenSearchIndex openSearchIndex;
   private final ExternalSkillRepository externalSkillRepository;
@@ -35,7 +30,7 @@ public class CasolServiceImpl implements CasolService {
             .map(
                 competence ->
                     ExternalSkill.create(
-                        dataGenerator.with("externalSkillId").uuid(),
+                        UUID.randomUUID(),
                         competence.libelle(),
                         String.valueOf(competence.id()),
                         buildCategory(competence, categories),

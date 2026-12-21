@@ -1,7 +1,5 @@
 package fr.avenirsesr.portfolio.interoperability.externalskill.infrastructure.fixture;
 
-import fr.avenirsesr.portfolio.common.seeder.domain.port.output.SharedDataGenerator;
-import fr.avenirsesr.portfolio.common.seeder.infrastructure.adapter.data.DataGeneratorProvider;
 import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillReferentialType;
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.model.ExternalSkill;
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.model.ExternalSkillCategory;
@@ -11,10 +9,6 @@ import java.util.List;
 import java.util.UUID;
 
 public class ExternalSkillFixture {
-  private static final DataGeneratorProvider<SharedDataGenerator> dataGenerator =
-      new DataGeneratorProvider<SharedDataGenerator>()
-          .init(ExternalSkillFixture.class, SharedDataGenerator.class);
-
   private UUID id;
   private String libelle;
   private String externalId;
@@ -24,7 +18,7 @@ public class ExternalSkillFixture {
   private Instant updatedAt;
 
   private ExternalSkillFixture() {
-    this.id = dataGenerator.with("id").uuid();
+    this.id = UUID.randomUUID();
     this.externalSkillCategory = null;
     this.type = ESkillReferentialType.ROME4;
     this.libelle = "libelle";

@@ -1,7 +1,5 @@
 package fr.avenirsesr.portfolio.interoperability.externalskill.xxi.domain.service;
 
-import fr.avenirsesr.portfolio.common.seeder.domain.port.output.SharedDataGenerator;
-import fr.avenirsesr.portfolio.common.seeder.infrastructure.adapter.data.DataGeneratorProvider;
 import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillReferentialType;
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.model.ExternalSkill;
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.model.ExternalSkillCategory;
@@ -12,16 +10,13 @@ import fr.avenirsesr.portfolio.interoperability.externalskill.xxi.domain.port.in
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RequiredArgsConstructor
 public class XXIServiceImpl implements XXIService {
-  private static final DataGeneratorProvider<SharedDataGenerator> dataGenerator =
-      new DataGeneratorProvider<SharedDataGenerator>()
-          .init(XXIServiceImpl.class, SharedDataGenerator.class);
-
   private final CompetenceReader competenceReader;
   private final OpenSearchIndex openSearchIndex;
   private final ExternalSkillRepository externalSkillRepository;
@@ -35,7 +30,7 @@ public class XXIServiceImpl implements XXIService {
             .map(
                 competence ->
                     ExternalSkill.create(
-                        dataGenerator.with("externalSkillId").uuid(),
+                        UUID.randomUUID(),
                         competence.libelle(),
                         String.valueOf(competence.id()),
                         buildCategory(competence.category(), categories),
