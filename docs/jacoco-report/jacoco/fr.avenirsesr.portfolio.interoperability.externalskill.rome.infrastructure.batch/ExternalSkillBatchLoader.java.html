@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExternalSkillBatchLoader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">avenirs-portfolio-interoperability</a> &gt; <a href="index.source.html" class="el_package">fr.avenirsesr.portfolio.interoperability.externalskill.rome.infrastructure.batch</a> &gt; <span class="el_source">ExternalSkillBatchLoader.java</span></div><h1>ExternalSkillBatchLoader.java</h1><pre class="source lang-java linenums">package fr.avenirsesr.portfolio.interoperability.externalskill.rome.infrastructure.batch;
 
-import fr.avenirsesr.portfolio.common.seeder.domain.port.output.SharedDataGenerator;
-import fr.avenirsesr.portfolio.common.seeder.infrastructure.adapter.data.DataGeneratorProvider;
 import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillReferentialType;
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.model.ExternalSkill;
 import fr.avenirsesr.portfolio.interoperability.externalskill.domain.model.ExternalSkillCategory;
@@ -16,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,15 +46,11 @@ import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
-<span class="nc" id="L50">@Slf4j</span>
+<span class="nc" id="L49">@Slf4j</span>
 @Configuration
 @Profile(&quot;!test&quot;)
 @RequiredArgsConstructor
 public class ExternalSkillBatchLoader {
-<span class="nc" id="L55">  private static final DataGeneratorProvider&lt;SharedDataGenerator&gt; dataGenerator =</span>
-      new DataGeneratorProvider&lt;SharedDataGenerator&gt;()
-<span class="nc" id="L57">          .init(ExternalSkillBatchLoader.class, SharedDataGenerator.class);</span>
-
   private final RomeExternalSkillApi romeAdditionalSkillApi;
   private final RomeExternalSkillService romeAdditionalSkillService;
   private final ExternalSkillRepository externalSkillRepository;
@@ -63,12 +58,12 @@ public class ExternalSkillBatchLoader {
 
   @Bean
   public Job importROME4SkillJob(JobRepository jobRepository, Flow importROME4SkillFlow) {
-<span class="nc" id="L66">    return new JobBuilder(&quot;importROME4SkillJob&quot;, jobRepository)</span>
-<span class="nc" id="L67">        .incrementer(new RunIdIncrementer())</span>
-<span class="nc" id="L68">        .start(importROME4SkillFlow)</span>
-<span class="nc" id="L69">        .end()</span>
-<span class="nc" id="L70">        .listener(jobResultListener())</span>
-<span class="nc" id="L71">        .build();</span>
+<span class="nc" id="L61">    return new JobBuilder(&quot;importROME4SkillJob&quot;, jobRepository)</span>
+<span class="nc" id="L62">        .incrementer(new RunIdIncrementer())</span>
+<span class="nc" id="L63">        .start(importROME4SkillFlow)</span>
+<span class="nc" id="L64">        .end()</span>
+<span class="nc" id="L65">        .listener(jobResultListener())</span>
+<span class="nc" id="L66">        .build();</span>
   }
 
   @Bean
@@ -76,108 +71,108 @@ public class ExternalSkillBatchLoader {
       Step checkAdditionalSkillCountStep,
       Step checkROME4VersionUpdateStep,
       Step importROME4SkillStep) {
-<span class="nc" id="L79">    return new FlowBuilder&lt;SimpleFlow&gt;(&quot;importROME4SkillFlow&quot;)</span>
-<span class="nc" id="L80">        .start(checkAdditionalSkillCountStep)</span>
-<span class="nc" id="L81">        .on(&quot;NOOP&quot;)</span>
-<span class="nc" id="L82">        .end()</span>
-<span class="nc" id="L83">        .from(checkAdditionalSkillCountStep)</span>
-<span class="nc" id="L84">        .on(&quot;*&quot;)</span>
-<span class="nc" id="L85">        .to(checkROME4VersionUpdateStep)</span>
-<span class="nc" id="L86">        .from(checkROME4VersionUpdateStep)</span>
-<span class="nc" id="L87">        .on(&quot;NOOP&quot;)</span>
-<span class="nc" id="L88">        .end()</span>
-<span class="nc" id="L89">        .from(checkROME4VersionUpdateStep)</span>
-<span class="nc" id="L90">        .on(&quot;*&quot;)</span>
-<span class="nc" id="L91">        .to(importROME4SkillStep)</span>
-<span class="nc" id="L92">        .end();</span>
+<span class="nc" id="L74">    return new FlowBuilder&lt;SimpleFlow&gt;(&quot;importROME4SkillFlow&quot;)</span>
+<span class="nc" id="L75">        .start(checkAdditionalSkillCountStep)</span>
+<span class="nc" id="L76">        .on(&quot;NOOP&quot;)</span>
+<span class="nc" id="L77">        .end()</span>
+<span class="nc" id="L78">        .from(checkAdditionalSkillCountStep)</span>
+<span class="nc" id="L79">        .on(&quot;*&quot;)</span>
+<span class="nc" id="L80">        .to(checkROME4VersionUpdateStep)</span>
+<span class="nc" id="L81">        .from(checkROME4VersionUpdateStep)</span>
+<span class="nc" id="L82">        .on(&quot;NOOP&quot;)</span>
+<span class="nc" id="L83">        .end()</span>
+<span class="nc" id="L84">        .from(checkROME4VersionUpdateStep)</span>
+<span class="nc" id="L85">        .on(&quot;*&quot;)</span>
+<span class="nc" id="L86">        .to(importROME4SkillStep)</span>
+<span class="nc" id="L87">        .end();</span>
   }
 
   @Bean
   public Step checkAdditionalSkillCountStep(
       JobRepository jobRepository, PlatformTransactionManager transactionManager) {
-<span class="nc" id="L98">    return new StepBuilder(&quot;checkAdditionalSkillCountStep&quot;, jobRepository)</span>
-<span class="nc" id="L99">        .tasklet(</span>
+<span class="nc" id="L93">    return new StepBuilder(&quot;checkAdditionalSkillCountStep&quot;, jobRepository)</span>
+<span class="nc" id="L94">        .tasklet(</span>
             (contribution, chunkContext) -&gt; {
-<span class="nc" id="L101">              int count = externalSkillRepository.countAll(ESkillReferentialType.ROME4);</span>
+<span class="nc" id="L96">              int count = externalSkillRepository.countAll(ESkillReferentialType.ROME4);</span>
 
-<span class="nc bnc" id="L103" title="All 2 branches missed.">              if (count == 0) {</span>
-<span class="nc" id="L104">                log.info(</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">              if (count == 0) {</span>
+<span class="nc" id="L99">                log.info(</span>
                     &quot;No additional skills found, bootstrapping from SQL dump and skipping the rest&quot;
                         + &quot; of the job.&quot;);
-<span class="nc" id="L107">                bootstrapAdditionalSkillsFromSqlDump();</span>
-<span class="nc" id="L108">                reindexQuietly();</span>
+<span class="nc" id="L102">                bootstrapAdditionalSkillsFromSqlDump();</span>
+<span class="nc" id="L103">                reindexQuietly();</span>
               } else {
-<span class="nc" id="L110">                log.info(&quot;{} Additional skills found, continuing with sync job.&quot;, count);</span>
+<span class="nc" id="L105">                log.info(&quot;{} Additional skills found, continuing with sync job.&quot;, count);</span>
               }
 
-<span class="nc" id="L113">              return RepeatStatus.FINISHED;</span>
+<span class="nc" id="L108">              return RepeatStatus.FINISHED;</span>
             },
             transactionManager)
-<span class="nc" id="L116">        .build();</span>
+<span class="nc" id="L111">        .build();</span>
   }
 
   @Bean
   public Step checkROME4VersionUpdateStep(
       JobRepository jobRepository, PlatformTransactionManager transactionManager) {
-<span class="nc" id="L122">    return new StepBuilder(&quot;checkROME4VersionUpdateStep&quot;, jobRepository)</span>
-<span class="nc" id="L123">        .tasklet(</span>
+<span class="nc" id="L117">    return new StepBuilder(&quot;checkROME4VersionUpdateStep&quot;, jobRepository)</span>
+<span class="nc" id="L118">        .tasklet(</span>
             (contribution, chunkContext) -&gt; {
-<span class="nc" id="L125">              boolean isNewVersion = romeAdditionalSkillService.checkRomeVersionUpdated();</span>
+<span class="nc" id="L120">              boolean isNewVersion = romeAdditionalSkillService.checkRomeVersionUpdated();</span>
 
-<span class="nc bnc" id="L127" title="All 2 branches missed.">              if (!isNewVersion) {</span>
-<span class="nc" id="L128">                log.info(</span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">              if (!isNewVersion) {</span>
+<span class="nc" id="L123">                log.info(</span>
                     &quot;checkROME4VersionUpdateStep (NOOP) because there are no updates to ROME 4.0&quot;);
-<span class="nc" id="L130">                contribution.setExitStatus(ExitStatus.NOOP);</span>
+<span class="nc" id="L125">                contribution.setExitStatus(ExitStatus.NOOP);</span>
               } else {
-<span class="nc" id="L132">                log.info(</span>
+<span class="nc" id="L127">                log.info(</span>
                     &quot;checkROME4VersionUpdateStep (COMPLETED) because there are updates to ROME&quot;
                         + &quot; 4.0&quot;);
               }
 
-<span class="nc" id="L137">              return RepeatStatus.FINISHED;</span>
+<span class="nc" id="L132">              return RepeatStatus.FINISHED;</span>
             },
             transactionManager)
-<span class="nc" id="L140">        .build();</span>
+<span class="nc" id="L135">        .build();</span>
   }
 
   @Bean
   public Step importROME4SkillStep(
       JobRepository jobRepository, PlatformTransactionManager transactionManager) {
-<span class="nc" id="L146">    var categories = new ArrayList&lt;ExternalSkillCategory&gt;();</span>
-<span class="nc" id="L147">    return new StepBuilder(&quot;importROME4SkillStep&quot;, jobRepository)</span>
-<span class="nc" id="L148">        .&lt;Competence, ExternalSkill&gt;chunk(100, transactionManager)</span>
-<span class="nc" id="L149">        .reader(itemReader())</span>
-<span class="nc" id="L150">        .processor(itemProcessor(categories))</span>
-<span class="nc" id="L151">        .writer(itemWriter())</span>
-<span class="nc" id="L152">        .faultTolerant()</span>
-<span class="nc" id="L153">        .skipPolicy(</span>
+<span class="nc" id="L141">    var categories = new ArrayList&lt;ExternalSkillCategory&gt;();</span>
+<span class="nc" id="L142">    return new StepBuilder(&quot;importROME4SkillStep&quot;, jobRepository)</span>
+<span class="nc" id="L143">        .&lt;Competence, ExternalSkill&gt;chunk(100, transactionManager)</span>
+<span class="nc" id="L144">        .reader(itemReader())</span>
+<span class="nc" id="L145">        .processor(itemProcessor(categories))</span>
+<span class="nc" id="L146">        .writer(itemWriter())</span>
+<span class="nc" id="L147">        .faultTolerant()</span>
+<span class="nc" id="L148">        .skipPolicy(</span>
             (throwable, skipCount) -&gt; {
-<span class="nc" id="L155">              log.error(&quot;Error while importing skills&quot;, throwable);</span>
-<span class="nc" id="L156">              return throwable instanceof RuntimeException;</span>
+<span class="nc" id="L150">              log.error(&quot;Error while importing skills&quot;, throwable);</span>
+<span class="nc" id="L151">              return throwable instanceof RuntimeException;</span>
             })
-<span class="nc" id="L158">        .listener(skipListener())</span>
-<span class="nc" id="L159">        .build();</span>
+<span class="nc" id="L153">        .listener(skipListener())</span>
+<span class="nc" id="L154">        .build();</span>
   }
 
   @Bean
   @StepScope
   public ItemReader&lt;Competence&gt; itemReader() {
-<span class="nc" id="L165">    return new ItemReader&lt;&gt;() {</span>
+<span class="nc" id="L160">    return new ItemReader&lt;&gt;() {</span>
       private Iterator&lt;Competence&gt; iterator;
 
       @Override
       public Competence read() {
-<span class="nc bnc" id="L170" title="All 2 branches missed.">        if (iterator == null) {</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (iterator == null) {</span>
           try {
-<span class="nc" id="L172">            List&lt;Competence&gt; data = romeAdditionalSkillApi.fetchAdditionalSkills();</span>
-<span class="nc" id="L173">            romeAdditionalSkillService.cleanAndCreateExternalSkillIndex();</span>
-<span class="nc" id="L174">            iterator = data.iterator();</span>
-<span class="nc" id="L175">          } catch (Exception e) {</span>
-<span class="nc" id="L176">            log.error(&quot;Error ROME4.0 API : {}&quot;, e.getMessage());</span>
-<span class="nc" id="L177">            iterator = Collections.emptyIterator();</span>
-<span class="nc" id="L178">          }</span>
+<span class="nc" id="L167">            List&lt;Competence&gt; data = romeAdditionalSkillApi.fetchAdditionalSkills();</span>
+<span class="nc" id="L168">            romeAdditionalSkillService.cleanAndCreateExternalSkillIndex();</span>
+<span class="nc" id="L169">            iterator = data.iterator();</span>
+<span class="nc" id="L170">          } catch (Exception e) {</span>
+<span class="nc" id="L171">            log.error(&quot;Error ROME4.0 API : {}&quot;, e.getMessage());</span>
+<span class="nc" id="L172">            iterator = Collections.emptyIterator();</span>
+<span class="nc" id="L173">          }</span>
         }
-<span class="nc bnc" id="L180" title="All 2 branches missed.">        return iterator.hasNext() ? iterator.next() : null;</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">        return iterator.hasNext() ? iterator.next() : null;</span>
       }
     };
   }
@@ -185,113 +180,113 @@ public class ExternalSkillBatchLoader {
   @Bean
   public ItemProcessor&lt;Competence, ExternalSkill&gt; itemProcessor(
       ArrayList&lt;ExternalSkillCategory&gt; categories) {
-<span class="nc" id="L188">    return (Competence competence) -&gt; {</span>
-<span class="nc" id="L189">      return ExternalSkill.create(</span>
-<span class="nc" id="L190">          dataGenerator.with(&quot;externalSkillId&quot;).uuid(),</span>
-<span class="nc" id="L191">          competence.getLibelle(),</span>
-<span class="nc" id="L192">          competence.getCode(),</span>
-<span class="nc" id="L193">          CompetenceMapper.toCategoryDomain(competence, categories),</span>
+<span class="nc" id="L183">    return (Competence competence) -&gt; {</span>
+<span class="nc" id="L184">      return ExternalSkill.create(</span>
+<span class="nc" id="L185">          UUID.randomUUID(),</span>
+<span class="nc" id="L186">          competence.getLibelle(),</span>
+<span class="nc" id="L187">          competence.getCode(),</span>
+<span class="nc" id="L188">          CompetenceMapper.toCategoryDomain(competence, categories),</span>
           ESkillReferentialType.ROME4);
     };
   }
 
   @Bean
   public ItemWriter&lt;ExternalSkill&gt; itemWriter() {
-<span class="nc" id="L200">    return externalSkills -&gt; {</span>
-<span class="nc" id="L201">      List&lt;ExternalSkill&gt; externalSkillList = new ArrayList&lt;&gt;(externalSkills.getItems());</span>
-<span class="nc" id="L202">      romeAdditionalSkillService.synchronizeExternalSkills(externalSkillList);</span>
-<span class="nc" id="L203">    };</span>
+<span class="nc" id="L195">    return externalSkills -&gt; {</span>
+<span class="nc" id="L196">      List&lt;ExternalSkill&gt; externalSkillList = new ArrayList&lt;&gt;(externalSkills.getItems());</span>
+<span class="nc" id="L197">      romeAdditionalSkillService.synchronizeExternalSkills(externalSkillList);</span>
+<span class="nc" id="L198">    };</span>
   }
 
   @Bean
   public SkipListener&lt;Competence, ExternalSkill&gt; skipListener() {
-<span class="nc" id="L208">    return new SkipListener&lt;&gt;() {</span>
+<span class="nc" id="L203">    return new SkipListener&lt;&gt;() {</span>
       @Override
       public void onSkipInRead(Throwable t) {
-<span class="nc" id="L211">        log.error(&quot;Skip in reading (API) : {}&quot;, t.getMessage());</span>
-<span class="nc" id="L212">      }</span>
+<span class="nc" id="L206">        log.error(&quot;Skip in reading (API) : {}&quot;, t.getMessage());</span>
+<span class="nc" id="L207">      }</span>
 
       @Override
       public void onSkipInProcess(Competence item, Throwable t) {
-<span class="nc" id="L216">        log.error(&quot;Skip in processing for {} : {}&quot;, item, t.getMessage());</span>
-<span class="nc" id="L217">      }</span>
+<span class="nc" id="L211">        log.error(&quot;Skip in processing for {} : {}&quot;, item, t.getMessage());</span>
+<span class="nc" id="L212">      }</span>
 
       @Override
       public void onSkipInWrite(ExternalSkill item, Throwable t) {
-<span class="nc" id="L221">        log.error(&quot;Skip in writing for {} : {}&quot;, item, t.getMessage());</span>
-<span class="nc" id="L222">      }</span>
+<span class="nc" id="L216">        log.error(&quot;Skip in writing for {} : {}&quot;, item, t.getMessage());</span>
+<span class="nc" id="L217">      }</span>
     };
   }
 
   @Bean
   public JobExecutionListener jobResultListener() {
-<span class="nc" id="L228">    return new JobExecutionListener() {</span>
+<span class="nc" id="L223">    return new JobExecutionListener() {</span>
       @Override
       public void afterJob(JobExecution jobExecution) {
-<span class="nc" id="L231">        Predicate&lt;StepExecution&gt; condition =</span>
+<span class="nc" id="L226">        Predicate&lt;StepExecution&gt; condition =</span>
             stepExec -&gt;
-<span class="nc bnc" id="L233" title="All 2 branches missed.">                stepExec.getReadCount() == 0</span>
-<span class="nc bnc" id="L234" title="All 2 branches missed.">                    &amp;&amp; stepExec.getWriteCount() == 0</span>
-<span class="nc bnc" id="L235" title="All 2 branches missed.">                    &amp;&amp; stepExec.getSkipCount() &gt;= 0;</span>
+<span class="nc bnc" id="L228" title="All 2 branches missed.">                stepExec.getReadCount() == 0</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">                    &amp;&amp; stepExec.getWriteCount() == 0</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">                    &amp;&amp; stepExec.getSkipCount() &gt;= 0;</span>
 
-<span class="nc" id="L237">        List&lt;StepExecution&gt; filtered =</span>
-<span class="nc" id="L238">            jobExecution.getStepExecutions().stream()</span>
-<span class="nc" id="L239">                .filter(</span>
+<span class="nc" id="L232">        List&lt;StepExecution&gt; filtered =</span>
+<span class="nc" id="L233">            jobExecution.getStepExecutions().stream()</span>
+<span class="nc" id="L234">                .filter(</span>
                     stepExec -&gt;
-<span class="nc bnc" id="L241" title="All 2 branches missed.">                        !&quot;checkROME4VersionUpdateStep&quot;.equals(stepExec.getStepName())</span>
-<span class="nc bnc" id="L242" title="All 2 branches missed.">                            || stepExec.getExitStatus().compareTo(ExitStatus.NOOP) != 0)</span>
-<span class="nc" id="L243">                .toList();</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">                        !&quot;checkROME4VersionUpdateStep&quot;.equals(stepExec.getStepName())</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">                            || stepExec.getExitStatus().compareTo(ExitStatus.NOOP) != 0)</span>
+<span class="nc" id="L238">                .toList();</span>
 
-<span class="nc bnc" id="L245" title="All 4 branches missed.">        boolean allSkippedOrEmpty = !filtered.isEmpty() &amp;&amp; filtered.stream().allMatch(condition);</span>
+<span class="nc bnc" id="L240" title="All 4 branches missed.">        boolean allSkippedOrEmpty = !filtered.isEmpty() &amp;&amp; filtered.stream().allMatch(condition);</span>
 
-<span class="nc bnc" id="L247" title="All 2 branches missed.">        if (allSkippedOrEmpty) {</span>
-<span class="nc" id="L248">          jobExecution.setStatus(BatchStatus.FAILED);</span>
-<span class="nc" id="L249">          jobExecution.setExitStatus(</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">        if (allSkippedOrEmpty) {</span>
+<span class="nc" id="L243">          jobExecution.setStatus(BatchStatus.FAILED);</span>
+<span class="nc" id="L244">          jobExecution.setExitStatus(</span>
               new ExitStatus(&quot;FAILED&quot;, &quot;All steps skipped, no data processed&quot;));
-<span class="nc" id="L251">          log.error(&quot;Job completed as FAILED because all steps were skipped/empty.&quot;);</span>
+<span class="nc" id="L246">          log.error(&quot;Job completed as FAILED because all steps were skipped/empty.&quot;);</span>
         }
-<span class="nc" id="L253">      }</span>
+<span class="nc" id="L248">      }</span>
     };
   }
 
   private void reindexQuietly() {
     try {
-<span class="nc" id="L259">      romeAdditionalSkillService.cleanAndCreateExternalSkillIndex();</span>
-<span class="nc" id="L260">    } catch (Exception e) {</span>
-<span class="nc" id="L261">      log.warn(</span>
+<span class="nc" id="L254">      romeAdditionalSkillService.cleanAndCreateExternalSkillIndex();</span>
+<span class="nc" id="L255">    } catch (Exception e) {</span>
+<span class="nc" id="L256">      log.warn(</span>
           &quot;Could not index the bootstrapped skills in OpenSearch, it will be retried: {}&quot;,
-<span class="nc" id="L263">          e.getMessage());</span>
-<span class="nc" id="L264">    }</span>
-<span class="nc" id="L265">  }</span>
+<span class="nc" id="L258">          e.getMessage());</span>
+<span class="nc" id="L259">    }</span>
+<span class="nc" id="L260">  }</span>
 
   public void bootstrapAdditionalSkillsFromSqlDump() {
-<span class="nc" id="L268">    Resource additionalSkillsCategoriesResource =</span>
+<span class="nc" id="L263">    Resource additionalSkillsCategoriesResource =</span>
         new ClassPathResource(&quot;/external-skill/rome/rome_4_external_skill_category.sql&quot;);
-<span class="nc" id="L270">    Resource additionalSkillsResource =</span>
+<span class="nc" id="L265">    Resource additionalSkillsResource =</span>
         new ClassPathResource(&quot;/external-skill/rome/rome_4_external_skill.sql&quot;);
-<span class="nc" id="L272">    Resource rome4versionResource =</span>
+<span class="nc" id="L267">    Resource rome4versionResource =</span>
         new ClassPathResource(&quot;/external-skill/rome/rome_4_version.sql&quot;);
 
     try {
-<span class="nc" id="L276">      String additionalSkillsCategoriesSql =</span>
+<span class="nc" id="L271">      String additionalSkillsCategoriesSql =</span>
           new String(
-<span class="nc" id="L278">              additionalSkillsCategoriesResource.getInputStream().readAllBytes(),</span>
+<span class="nc" id="L273">              additionalSkillsCategoriesResource.getInputStream().readAllBytes(),</span>
               StandardCharsets.UTF_8);
-<span class="nc" id="L280">      String additionalSkillsSql =</span>
+<span class="nc" id="L275">      String additionalSkillsSql =</span>
           new String(
-<span class="nc" id="L282">              additionalSkillsResource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);</span>
-<span class="nc" id="L283">      String rome4versionSql =</span>
-<span class="nc" id="L284">          new String(rome4versionResource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);</span>
+<span class="nc" id="L277">              additionalSkillsResource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);</span>
+<span class="nc" id="L278">      String rome4versionSql =</span>
+<span class="nc" id="L279">          new String(rome4versionResource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);</span>
 
-<span class="nc" id="L286">      jdbcTemplate.execute(additionalSkillsCategoriesSql);</span>
-<span class="nc" id="L287">      jdbcTemplate.execute(additionalSkillsSql);</span>
-<span class="nc" id="L288">      jdbcTemplate.execute(rome4versionSql);</span>
+<span class="nc" id="L281">      jdbcTemplate.execute(additionalSkillsCategoriesSql);</span>
+<span class="nc" id="L282">      jdbcTemplate.execute(additionalSkillsSql);</span>
+<span class="nc" id="L283">      jdbcTemplate.execute(rome4versionSql);</span>
 
-<span class="nc" id="L290">      log.info(&quot;additional skills bootstrap successfully executed.&quot;);</span>
-<span class="nc" id="L291">    } catch (IOException e) {</span>
-<span class="nc" id="L292">      log.error(&quot;An error occurred while bootstrapping ROME 4.0 version.&quot;, e);</span>
-<span class="nc" id="L293">      throw new RuntimeException(e);</span>
-<span class="nc" id="L294">    }</span>
-<span class="nc" id="L295">  }</span>
+<span class="nc" id="L285">      log.info(&quot;additional skills bootstrap successfully executed.&quot;);</span>
+<span class="nc" id="L286">    } catch (IOException e) {</span>
+<span class="nc" id="L287">      log.error(&quot;An error occurred while bootstrapping ROME 4.0 version.&quot;, e);</span>
+<span class="nc" id="L288">      throw new RuntimeException(e);</span>
+<span class="nc" id="L289">    }</span>
+<span class="nc" id="L290">  }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

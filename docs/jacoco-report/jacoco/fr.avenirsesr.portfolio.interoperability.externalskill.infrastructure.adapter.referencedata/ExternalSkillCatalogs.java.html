@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExternalSkillCatalogs.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">avenirs-portfolio-interoperability</a> &gt; <a href="index.source.html" class="el_package">fr.avenirsesr.portfolio.interoperability.externalskill.infrastructure.adapter.referencedata</a> &gt; <span class="el_source">ExternalSkillCatalogs.java</span></div><h1>ExternalSkillCatalogs.java</h1><pre class="source lang-java linenums">package fr.avenirsesr.portfolio.interoperability.externalskill.infrastructure.adapter.referencedata;
+
+import fr.avenirsesr.portfolio.common.dataset.ReferenceData;
+import fr.avenirsesr.portfolio.common.dependency.domain.port.input.DependencyChecker;
+import fr.avenirsesr.portfolio.common.seeder.infrastructure.configuration.SeedingState;
+import fr.avenirsesr.portfolio.common.skill.domain.model.enums.ESkillReferentialType;
+import fr.avenirsesr.portfolio.interoperability.externalskill.casoc.domain.port.input.CasocService;
+import fr.avenirsesr.portfolio.interoperability.externalskill.casol.domain.port.input.CasolService;
+import fr.avenirsesr.portfolio.interoperability.externalskill.domain.port.output.repository.ExternalSkillRepository;
+import fr.avenirsesr.portfolio.interoperability.externalskill.xxi.domain.port.input.XXIService;
+import java.util.EnumMap;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+/**
+ * The national catalogs shipped with the service: XXI, CASOC and CASOL. Each one is loaded once,
+ * when the database holds none of its skills, so that the identifiers of the skills never change.
+ *
+ * &lt;p&gt;ROME 4 has its own import job.
+ */
+<span class="fc" id="L24">@Slf4j</span>
+@Component
+@RequiredArgsConstructor
+class ExternalSkillCatalogs implements ReferenceData {
+
+  private final ExternalSkillRepository externalSkillRepository;
+  private final XXIService xxiService;
+  private final CasocService casocService;
+  private final CasolService casolService;
+  private final DependencyChecker dependencyChecker;
+  private final SeedingState seedingState;
+
+  @Value(&quot;${opensearch.health.url}&quot;)
+  private String openSearchHealthUrl;
+
+  @Override
+  public void initialize() {
+<span class="fc" id="L41">    Map&lt;ESkillReferentialType, Runnable&gt; missing = new EnumMap&lt;&gt;(ESkillReferentialType.class);</span>
+<span class="fc" id="L42">    missing.put(ESkillReferentialType.XXI, xxiService::syncSkills);</span>
+<span class="fc" id="L43">    missing.put(ESkillReferentialType.CASOC, casocService::syncSkills);</span>
+<span class="fc" id="L44">    missing.put(ESkillReferentialType.CASOL, casolService::syncSkills);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">    missing.keySet().removeIf(type -&gt; externalSkillRepository.countAll(type) &gt; 0);</span>
+
+<span class="fc bfc" id="L47" title="All 2 branches covered.">    if (!missing.isEmpty()) {</span>
+<span class="fc" id="L48">      log.info(&quot;Loading the catalogs {}&quot;, missing.keySet());</span>
+<span class="fc" id="L49">      dependencyChecker.checkAndWait(&quot;OpenSearch&quot;, openSearchHealthUrl);</span>
+<span class="fc" id="L50">      missing.values().forEach(Runnable::run);</span>
+    }
+<span class="fc" id="L52">    seedingState.markCompleted();</span>
+<span class="fc" id="L53">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
